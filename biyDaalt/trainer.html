@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хувийн дасгалжуулалт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url(bgTrainer.webp);
+            background-size: cover;
+            background-position: center;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "";
+            position: fixed;   
+            inset: 0;
+            z-index: -1;               
+        }
+
+        .header {
+            position: fixed;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(46, 45, 46, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            text-decoration: none;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .back-btn {
+            margin: 20px 50px;
+            display: inline-block;
+        }
+
+        .section {
+            padding: 80px 50px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .trainers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .trainer-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 40px;
+            background: rgb(35, 27, 27, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .trainer-photo {
+            flex-shrink: 0;
+            width: 220px;
+            height: 220px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .trainer-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .trainer-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; 
+        }
+
+        .trainer-name {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .trainer-role {
+            color: #aaa;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .trainer-desc {
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .trainer-schedule {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            margin-top: 15px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .trainer-schedule.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .schedule-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .schedule-item {
+            color: #bbb;
+            font-size: 14px;
+            padding: 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .schedule-day {
+            font-weight: 500;
+        }
+
+        .schedule-time {
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .trainer-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .trainer-photo {
+                margin-bottom: 20px;
+            }
+            .schedule-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Буцах товч -->
+    <button class="btn back-btn" onclick="goBack()">← Буцах</button>
+
+    <h2 class="section-title">Манай мэргэжлийн багш нар</h2>
+    <div class="trainers-grid"></div>
+
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        const trainersGrid = document.querySelector('.trainers-grid');
+
+        function toggleSchedule(button) {
+            const schedule = button.nextElementSibling;
+            schedule.style.display = schedule.style.display === 'block' ? 'none' : 'block';
+            button.textContent = schedule.style.display === 'block' ? ' Хуваарь хаах' : ' Хуваарь харах';
+        }
+
+        async function renderTrainers() {
+            try {
+                const response = await fetch('trainer.json');
+                const data = await response.json();
+
+                trainersGrid.innerHTML = '';
+
+                data.trainers.forEach(trainer => {
+                    const card = document.createElement('div');
+                    card.className = 'trainer-card';
+
+                    const photoDiv = document.createElement('div');
+                    photoDiv.className = 'trainer-photo';
+                    const img = document.createElement('img');
+                    img.src = trainer.photo;
+                    photoDiv.appendChild(img);
+
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'trainer-info';
+
+                    const name = document.createElement('div');
+                    name.className = 'trainer-name';
+                    name.textContent = trainer.name;
+
+                    const role = document.createElement('div');
+                    role.className = 'trainer-role';
+                    role.textContent = trainer.role;
+
+                    const desc = document.createElement('div');
+                    desc.className = 'trainer-desc';
+                    desc.textContent = trainer.description;
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn';
+                    btn.textContent = ' Хуваарь харах';
+                    btn.onclick = () => toggleSchedule(btn);
+
+                    const scheduleDiv = document.createElement('div');
+                    scheduleDiv.className = 'trainer-schedule';
+
+                    trainer.schedule.forEach(item => {
+                        const scheduleItem = document.createElement('div');
+                        scheduleItem.className = 'schedule-item';
+
+                        const day = document.createElement('span');
+                        day.textContent = item.days;
+
+                        const time = document.createElement('span');
+                        time.textContent = item.time;
+
+                        scheduleItem.appendChild(day);
+                        scheduleItem.appendChild(time);
+                        scheduleDiv.appendChild(scheduleItem);
+                    });
+
+                    infoDiv.appendChild(name);
+                    infoDiv.appendChild(role);
+                    infoDiv.appendChild(desc);
+                    infoDiv.appendChild(btn);
+                    infoDiv.appendChild(scheduleDiv);
+
+                    if(trainer.name === 'Б.Одгэрэл' || trainer.name === 'Т.Маргарита'){
+                        card.appendChild(infoDiv);
+                        card.appendChild(photoDiv);
+                    } else {
+                        card.appendChild(photoDiv);
+                        card.appendChild(infoDiv);
+                    }
+
+                    trainersGrid.appendChild(card);
+                });
+            } catch(err){
+                trainersGrid.innerHTML = '<p style="color:red;">Тренерийн мэдээллийг ачааллах боломжгүй байна.</p>';
+                console.error(err);
+            }
+        }
+
+        renderTrainers();
+    </script>
+</body>
+</html>
